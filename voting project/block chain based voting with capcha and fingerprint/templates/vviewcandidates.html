@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidates List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-image: url("/static/home.jpg");
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md">
+    <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+      <li><a href="/" class="hover:text-yellow-400 transition">LOGOUT</a></li>
+      <li><a href="#" class="text-yellow-400 underline">CANDIDATES</a></li>
+    </ul>
+  </nav>
+
+  <!-- Google Translate -->
+  <div id="google_translate_element" class="absolute top-20 right-4"></div>
+
+  <!-- Page Heading -->
+  <div class="flex justify-center pt-28 mb-6">
+    <h2 class="text-2xl font-bold text-gray-800">🗳️ Candidates List</h2>
+  </div>
+
+  <!-- Flash Messages -->
+  <div class="flex justify-center mb-6 text-center text-red-600 font-medium">
+    {% for message in get_flashed_messages() %}
+    <p>{{ message }}</p>
+    {% endfor %}
+  </div>
+
+
+  <!-- Candidates Cards -->
+  <div class="flex flex-wrap justify-center gap-8 px-4 pb-12">
+    {% for r in res %}
+    <div
+      class="bg-white/90 backdrop-blur-lg shadow-xl rounded-3xl overflow-hidden w-72 hover:scale-105 hover:shadow-2xl transition-transform duration-300">
+
+      <!-- Candidate Image with gradient overlay -->
+      <div class="relative">
+        <img src="../static/uploads/partyimages/{{r[3]}}" alt="{{ r[1] }}" class="w-full h-48 object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+        <span
+          class="absolute top-2 right-2 bg-yellow-400 text-black font-bold px-3 py-1 rounded-full text-sm shadow">Party:
+          {{ r[2] }}</span>
+      </div>
+
+      <!-- Candidate Details -->
+      <div class="p-4 text-left space-y-2">
+        <h3 class="text-lg font-bold text-gray-800 truncate">{{ r[1] }}</h3>
+        <p class="text-gray-600 text-sm"><strong>Constituency:</strong> {{ r[6] }}</p>
+
+
+        <!-- Vote Button -->
+        <a href="/savemyvote?id={{r[0]}}"
+          class="block w-full text-center bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-2 rounded-lg shadow-md transition duration-300">
+          VOTE
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+
+  <!-- Google Translate Script -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+
+</html>

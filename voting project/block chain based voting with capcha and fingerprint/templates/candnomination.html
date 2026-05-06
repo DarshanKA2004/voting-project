@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Nomination</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-cover bg-center min-h-screen" style="background-image: url('/static/home.jpg');">
+
+    <!-- Navbar -->
+    <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md">
+        <ul class="flex justify-end space-x-6 p-4 text-white font-semibold">
+            <li><a href="/" class="hover:text-yellow-400 transition">HOME</a></li>
+            <li><a href="loginpage" class="hover:text-yellow-400 transition">LOGIN</a></li>
+            <li><a href="candnomination" class="text-yellow-400 underline">CANDIDATE NOMINATION</a></li>
+
+        </ul>
+    </nav>
+
+    <!-- Translate -->
+    <div id="google_translate_element" class="absolute top-20 right-4"></div>
+
+    <!-- Form Container -->
+    <div class="flex items-center justify-center min-h-screen pt-24">
+        <div class="bg-white/90 p-8 rounded-2xl shadow-lg w-full max-w-lg">
+
+            <!-- Heading -->
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">📝Candidate Nomination</h2>
+
+            <!-- Flash messages -->
+            <div class="mb-4 text-center text-red-600 font-medium">
+                {% for message in get_flashed_messages() %}
+                <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+
+            <!-- Registration Form -->
+            <form action="candnomination" method="POST" enctype="multipart/form-data" class="space-y-4">
+
+                <div>
+                    <label for="name" class="block text-gray-700 font-medium mb-1">Full Name:</label>
+                    <input type="text" id="fullname" name="fullname" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="age" class="block text-gray-700 font-medium mb-1">Age:</label>
+                    <input type="number" id="age" name="age" min="20" max="60" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="address" class="block text-gray-700 font-medium mb-1">Address:</label>
+                    <textarea rows="2" cols="30" name="address"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                        required></textarea>
+                </div>
+
+                <div>
+                    <label for="qualificatioon" class="block text-gray-700 font-medium mb-1">Qualification:</label>
+                    <input type="text" id="qualification" name="qualification" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="annualincome" class="block text-gray-700 font-medium mb-1">Annual Income:</label>
+                    <input type="number" id="annualincome" name="annualincome" min="1" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="partyname" class="block text-gray-700 font-medium mb-1">Party Name:</label>
+                    <input type="text" id="partyname" name="partyname" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="cimage" class="block text-gray-700 font-medium mb-1">Candidate Image:</label>
+                    <input type="file" name="photo" accept="image/*" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-yellow-400 focus:outline-none" />
+                </div>
+
+
+                <div>
+                    <label for="phone" class="block text-gray-700 font-medium mb-1">Phone:</label>
+                    <input type="text" id="phone" name="phone" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="email" class="block text-gray-700 font-medium mb-1">Email:</label>
+                    <input type="email" id="email" name="email" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                </div>
+
+
+
+                <div>
+                    <label for="gender" class="block text-gray-700 font-medium mb-1">Gender:</label>
+                    <select name="gender"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+
+
+                <div>
+                    <label for="password" class="block text-gray-700 font-medium mb-1">Password:</label>
+                    <input type="password" id="password" name="password" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="cid" class="block text-gray-700 font-medium mb-1">Select Constituency:</label>
+                    <select name="cid"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+                        {% for r in res %}
+                        <option value="{{r[0]}}">{{r[1]}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit"
+                    class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-2 px-4 rounded-lg shadow transition">
+                    Register
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JS Functions -->
+    <script>
+        function validateadhar() {
+            var aadhar = document.getElementById("aadharid").value;
+            if (aadhar.length != 12) {
+                alert("Invalid Aadhar number");
+                document.getElementById("aadharid").value = "";
+            }
+        }
+
+        function validatevoter() {
+            var voterid = document.getElementById("voterid").value;
+            if (voterid.length != 10) {
+                alert("Invalid Voter Id");
+                document.getElementById("voterid").value = "";
+            }
+        }
+
+        function sendOTP() {
+            var email = document.getElementById("email").value;
+            if (email) {
+                fetch('/send_otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status == 'success') {
+                            alert("OTP sent to your email!");
+                            document.getElementById("otp").disabled = false;
+                        } else {
+                            alert("Failed to send OTP.");
+                        }
+                    });
+            }
+        }
+
+        function verifyOTP() {
+            var otp = document.getElementById("otp").value;
+            if (otp) {
+                fetch('/verify_otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ otp: otp })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status == 'success') {
+                            alert("OTP Verified");
+                        } else {
+                            alert("Invalid OTP");
+                            document.getElementById("otp").value = "";
+                        }
+                    });
+            }
+        }
+    </script>
+
+    <!-- Google Translate -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+        }
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+
+</html>

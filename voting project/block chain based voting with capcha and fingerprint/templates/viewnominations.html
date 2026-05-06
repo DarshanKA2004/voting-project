@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Nominations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md">
+        <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+            <li><a href="addconstituencypage" class="hover:text-yellow-400 transition">Add Constituency</a></li>
+            <li><a href="viewconstituenciespage" class="hover:text-yellow-400 transition">View Constituencies</a></li>
+            <li><a href="addcandidatepage" class="hover:text-yellow-400 transition">Add Candidate</a></li>
+            <li><a href="viewcandidatespage" class="hover:text-yellow-400 transition">View Candidates</a></li>
+            <li><a href="registerpage" class="hover:text-yellow-400 transition">Voter Register</a></li>
+            <li><a href="viewvotecountspage" class="hover:text-yellow-400 transition">View Vote Counts</a></li>
+            <li><a href="addupcomingelecpage" class="hover:text-yellow-400 transition">Add Upcoming Elections</a></li>
+            <li><a href="viewnominations" class="text-yellow-400 underline">View Nominations</a></li>
+            <li><a href="/" class="hover:text-yellow-400 transition">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="container mx-auto py-20 px-4">
+        <!-- Header with Search -->
+
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">📝 All Nominations</h2>
+            <input type="text" id="searchInput" placeholder="Search by Phone Number"
+                class="px-4 py-2 border rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-yellow-400">
+        </div>
+
+        <!-- Grid Layout -->
+        <div id="nominationsGrid" class="max-w-5xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for r in res %}
+            <div class="nominationCard bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition"
+                data-phone="{{ r[8] }}">
+                <!-- Candidate Image -->
+                <img src="{{ url_for('static', filename='nomination/' ~ r[7]) }}" alt="Candidate Photo"
+                    class="w-80 h-56 object-cover">
+
+                <!-- Candidate Info -->
+                <div class="p-4 space-y-2">
+                    <h3 class="text-lg font-bold text-gray-800">{{ r[1] }}</h3>
+                    <p class="text-gray-600 text-sm">Age: {{ r[2] }}</p>
+                    <p class="text-gray-600 text-sm">Address: {{ r[3] }}</p>
+                    <p class="text-gray-600 text-sm">Qualification: {{ r[4] }}</p>
+                    <p class="text-gray-600 text-sm">Annual Income: ₹{{ r[5] }}</p>
+                    <p class="text-gray-600 text-sm">Party: {{ r[6] }}</p>
+                    <p class="text-gray-600 text-sm">Phone: <span class="phone">{{ r[8] }}</span></p>
+                    <p class="text-gray-600 text-sm">Email: {{ r[9] }}</p>
+                    <p class="text-gray-600 text-sm">Gender: {{ r[10] }}</p>
+                    <p class="font-semibold">Status:
+                        {% if r[13] == 'Pending' %}
+                        <span class="text-yellow-600 font-bold">Pending</span>
+                        {% elif r[13] == 'Accepted' %}
+                        <span class="text-green-600 font-bold">Accepted ✅</span>
+                        {% else %}
+                        <span class="text-red-600 font-bold">Rejected ❌</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="p-4 border-t flex justify-center space-x-4">
+                    {% if r[13] == 'Pending' %}
+                    <form action="/update_status" method="POST">
+                        <input type="hidden" name="id" value="{{ r[0] }}">
+                        <input type="hidden" name="status" value="Accepted">
+                        <button type="submit"
+                            class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg shadow">Accept</button>
+                    </form>
+                    <form action="/update_status" method="POST">
+                        <input type="hidden" name="id" value="{{ r[0] }}">
+                        <input type="hidden" name="status" value="Rejected">
+                        <button type="submit"
+                            class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg shadow">Reject</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Client-side filtering by phone number
+        const searchInput = document.getElementById('searchInput');
+        const cards = document.querySelectorAll('.nominationCard');
+
+        searchInput.addEventListener('input', function () {
+            const filter = this.value.trim();
+            cards.forEach(card => {
+                const phone = card.getAttribute('data-phone');
+                if (phone.includes(filter) || filter === "") {
+                    card.style.display = "block";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>

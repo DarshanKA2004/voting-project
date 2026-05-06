@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Nomination</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md">
+        <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+            <li><a href="/" class="hover:text-yellow-400 transition">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="container mx-auto py-24 px-4 flex flex-col items-center">
+        <!-- Centered Header -->
+        <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">📝 My Nomination</h2>
+
+        <!-- Centered Nomination Card -->
+        {% for r in res %}
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition w-full max-w-md">
+            <!-- Candidate Image -->
+            <img src="{{ url_for('static', filename='nomination/' ~ r[7]) }}" alt="Candidate Photo"
+                class="w-full h-64 object-cover">
+
+            <!-- Candidate Info -->
+            <div class="p-6 space-y-2">
+                <h3 class="text-xl font-bold text-gray-800 text-center">{{ r[1] }}</h3>
+                <p class="text-gray-600 text-sm"><strong>Age:</strong> {{ r[2] }}</p>
+                <p class="text-gray-600 text-sm"><strong>Address:</strong> {{ r[3] }}</p>
+                <p class="text-gray-600 text-sm"><strong>Qualification:</strong> {{ r[4] }}</p>
+                <p class="text-gray-600 text-sm"><strong>Annual Income:</strong> ₹{{ r[5] }}</p>
+                <p class="text-gray-600 text-sm"><strong>Party:</strong> {{ r[6] }}</p>
+                <p class="text-gray-600 text-sm"><strong>Phone:</strong> {{ r[8] }}</p>
+                <p class="text-gray-600 text-sm"><strong>Email:</strong> {{ r[9] }}</p>
+                <p class="text-gray-600 text-sm"><strong>Gender:</strong> {{ r[10] }}</p>
+                <p class="font-semibold text-center mt-4">Status:
+                    {% if r[13] == 'Pending' %}
+                    <span class="text-yellow-600 font-bold">Pending</span>
+                    {% elif r[13] == 'Accepted' %}
+                    <span class="text-green-600 font-bold">Accepted ✅</span>
+                    {% else %}
+                    <span class="text-red-600 font-bold">Rejected ❌</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</body>
+
+</html>

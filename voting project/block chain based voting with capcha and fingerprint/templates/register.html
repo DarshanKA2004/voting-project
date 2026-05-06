@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voter Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-cover bg-center min-h-screen" style="background-image: url('/static/home.jpg');">
+
+  <!-- Navbar -->
+  <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md">
+    <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+      <li><a href="addconstituencypage" class="hover:text-yellow-400 transition">Add Constituency</a></li>
+      <li><a href="viewconstituenciespage" class="hover:text-yellow-400 transition">View Constituencies</a></li>
+      <li><a href="addcandidatepage" class="hover:text-yellow-400 transition">Add Candidate</a></li>
+      <li><a href="viewcandidatespage" class="hover:text-yellow-400 transition">View Candidates</a></li>
+      <li><a href="registerpage" class="text-yellow-400 underline">Voter Register</a></li>
+      <li><a href="viewvotecountspage" class="hover:text-yellow-400 transition">View Vote Counts</a></li>
+      <li><a href="addupcomingelecpage" class="hover:text-yellow-400 transition">Add Upcoming Elections</a></li>
+      <li><a href="viewnominations" class="hover:text-yellow-400 transition">View Nominations</a></li>
+      <li><a href="/" class="hover:text-yellow-400 transition">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Fingerprint Popup -->
+  <div id="fingerPopup" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-2xl text-center w-96 shadow-xl">
+
+      <h3 class="text-xl font-bold mb-3">🔐 Fingerprint Registration</h3>
+
+      <!-- Animation -->
+      <div id="loader" class="hidden flex justify-center my-3">
+        <div class="animate-spin border-4 border-yellow-400 border-t-transparent rounded-full w-10 h-10"></div>
+      </div>
+
+      <!-- Status -->
+      <p id="fingerStatus" class="text-gray-700 font-medium">Click start to begin</p>
+
+      <!-- Buttons -->
+      <button onclick="startFingerprint()" id="startBtn"
+        class="mt-4 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">
+        Start
+      </button>
+      <button onclick="stopFingerprint()" class="mt-2 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg">
+        Stop
+      </button>
+
+      <button onclick="closePopup()" class="mt-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg">
+        Close
+      </button>
+    </div>
+  </div>
+  <div class="mb-4 text-center text-red-600 font-medium">
+    {% for message in get_flashed_messages() %}
+    <p>{{ message }}</p>
+    {% endfor %}
+  </div>
+
+  <!-- Form -->
+  <div class="flex items-center justify-center min-h-screen pt-24">
+    <div class="bg-white/90 p-8 rounded-2xl shadow-lg w-full max-w-lg">
+
+      <h2 class="text-2xl font-bold text-center mb-6">📝 Voter Register</h2>
+
+      <form action="register" method="POST" class="space-y-4" onsubmit="return validateBeforeSubmit()">
+
+        <input type="text" name="name" placeholder="Name" required class="input">
+        <input type="text" name="phone" placeholder="Phone" required class="input">
+
+        <input type="number" id="aadharid" name="aadharid" placeholder="Aadhar ID" onchange="validateadhar()" required
+          class="input">
+
+        <input type="text" id="voterid" name="voterid" placeholder="Voter ID" onchange="validatevoter()" required
+          class="input">
+
+        <select name="gender" class="input">
+          <option>Male</option>
+          <option>Female</option>
+        </select>
+
+        <select name="cid" class="input">
+          {% for r in res %}
+          <option value="{{r[0]}}">{{r[1]}}</option>
+          {% endfor %}
+        </select>
+
+        <input type="email" id="email" name="email" placeholder="Email" onchange="sendOTP()" required class="input">
+
+        <input type="text" id="otp" name="otp" placeholder="Enter OTP" onchange="verifyOTP()" disabled required
+          class="input">
+
+        <input type="password" name="password" placeholder="Password" required class="input">
+
+        <!-- Hidden fingerprint -->
+        <input type="hidden" name="fingerprint_id" id="fingerprint_id">
+
+        <!-- Fingerprint Button -->
+        <button type="button" id="fingerBtn" onclick="openFingerprintPopup()"
+          class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg">
+          Register Fingerprint
+        </button>
+
+        <!-- Submit -->
+        <button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-2 rounded-lg">
+          SUBMIT
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Styles -->
+  <style>
+    .input {
+      width: 100%;
+      border: 1px solid #ccc;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+
+  <!-- JS -->
+  <script>
+
+    function validateadhar() {
+      let a = document.getElementById("aadharid").value;
+      if (a.length != 12) {
+        alert("Invalid Aadhar");
+        document.getElementById("aadharid").value = "";
+      }
+    }
+
+    function validatevoter() {
+      let v = document.getElementById("voterid").value;
+      if (v.length != 10) {
+        alert("Invalid Voter ID");
+        document.getElementById("voterid").value = "";
+      }
+    }
+
+    function sendOTP() {
+      let email = document.getElementById("email").value;
+
+      fetch('/send_otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status == 'success') {
+            alert("OTP Sent");
+            document.getElementById("otp").disabled = false;
+          }
+
+        });
+    }
+
+    function verifyOTP() {
+      let otp = document.getElementById("otp").value;
+
+      fetch('/verify_otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ otp: otp })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status == 'success') {
+            alert("OTP Verified ✅");
+          } else {
+            alert("Invalid OTP ❌");
+          }
+        });
+    }
+
+    function openFingerprintPopup() {
+      document.getElementById("fingerPopup").classList.remove("hidden");
+      document.getElementById("fingerPopup").classList.add("flex");
+    }
+
+    function closePopup() {
+      document.getElementById("fingerPopup").classList.add("hidden");
+    }
+
+    let interval;
+
+    function startFingerprint() {
+
+      document.getElementById("loader").classList.remove("hidden");
+
+      fetch('/start_fingerprint', { method: 'POST' });
+
+      interval = setInterval(() => {
+        fetch('/fingerprint_status')
+          .then(res => res.json())
+          .then(data => {
+
+            document.getElementById("fingerStatus").innerText = data.msg;
+
+            if (data.status === "success") {
+              document.getElementById("loader").classList.add("hidden");
+              document.getElementById("fingerprint_id").value = data.id;
+              let btn = document.getElementById("fingerBtn");
+              btn.disabled = true;
+              btn.innerText = "✅ Fingerprint Registered";
+              btn.classList.remove("bg-blue-500", "hover:bg-blue-600");
+              btn.classList.add("bg-gray-400", "cursor-not-allowed");
+
+              clearInterval(interval);
+            }
+
+            else if (data.status === "exists") {
+              document.getElementById("loader").classList.add("hidden");
+              document.getElementById("fingerprint_id").value = "";
+              clearInterval(interval);
+            }
+
+            else if (data.status === "error") {
+              document.getElementById("loader").classList.add("hidden");
+              clearInterval(interval);
+
+              setTimeout(() => {
+                startFingerprint(); // retry automatically
+              }, 2000);
+            }
+
+            else if (data.status === "stopped") {
+              document.getElementById("loader").classList.add("hidden");
+              clearInterval(interval);
+            }
+
+          });
+      }, 1000);
+    }
+
+    function validateBeforeSubmit() {
+      let fid = document.getElementById("fingerprint_id").value;
+
+      if (!fid) {
+        alert("Please register fingerprint first!");
+        return false;
+      }
+
+      return true;
+    }
+
+    function stopFingerprint() {
+      fetch('/stop_fingerprint', { method: 'POST' });
+
+      clearInterval(interval);
+
+      document.getElementById("loader").classList.add("hidden");
+      document.getElementById("fingerStatus").innerText = "Stopped";
+
+      closePopup();
+    }
+  </script>
+
+</body>
+
+</html>

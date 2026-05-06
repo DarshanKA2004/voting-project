@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Constituency</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-cover bg-center min-h-screen" style="background-image: url('/static/home.jpg');">
+
+    <!-- Navbar -->
+    <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md">
+        <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+            <li><a href="addconstituencypage" class="hover:text-yellow-400 transition">Add Constituency</a></li>
+            <li><a href="viewconstituenciespage" class="hover:text-yellow-400 transition">View Constituencies</a></li>
+            <li><a href="addcandidatepage" class="hover:text-yellow-400 transition">Add Candidate</a></li>
+            <li><a href="viewcandidatespage" class="hover:text-yellow-400 transition">View Candidates</a></li>
+            <li><a href="registerpage" class="hover:text-yellow-400 transition">Voter Register</a></li>
+            <li><a href="viewvotecountspage" class="hover:text-yellow-400 transition">View Vote Counts</a></li>
+            <li><a href="addupcomingelecpage" class="text-yellow-400 underline">Add Upcoming Elections</a></li>
+            <li><a href="viewnominations" class="hover:text-yellow-400 transition">View Nominations</a></li>
+            <li><a href="/" class="hover:text-yellow-400 transition">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Google Translate -->
+    <div id="google_translate_element" class="absolute top-20 right-4"></div>
+
+    <div class="flex items-center justify-center min-h-screen">
+        <div class="bg-white/90 p-8 rounded-2xl shadow-lg w-full max-w-md mt-20">
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">🏛️ Add Upcoming Election</h2>
+
+            <!-- Flash messages -->
+            <div class="text-red-600 text-center mb-4">
+                {% for message in get_flashed_messages() %}
+                <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+
+            <form action="addupcomingelecpage" method="POST" class="space-y-4">
+                <!-- Constituency name -->
+                <div>
+                    <label for="consname" class="block text-gray-700 font-medium mb-1">Constituency Name:</label>
+                    <input type="text" id="consname" name="consname" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none" />
+                </div>
+
+                <!-- Election Date -->
+                <div>
+                    <label for="election_date" class="block text-gray-700 font-medium mb-1">Election Date:</label>
+                    <input type="date" id="election_date" name="election_date" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none" />
+                </div>
+
+                <!-- Submit button -->
+                <button type="submit"
+                    class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-2 px-4 rounded-lg shadow transition">
+                    Submit
+                </button>
+            </form>
+        </div>
+    </div>
+    <script>
+        // Disable past dates and current date
+        const today = new Date();
+        today.setDate(today.getDate() + 1); // tomorrow
+        const minDate = today.toISOString().split("T")[0];
+        document.getElementById("election_date").setAttribute("min", minDate);
+    </script>
+    <!-- Google Translate Script -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript"
+        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+
+</html>

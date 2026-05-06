@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vote Count</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-cover bg-center min-h-screen" style="background-image: url('/static/home.jpg');">
+
+  <!-- Navbar -->
+  <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md">
+    <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+      <li><a href="addconstituencypage" class="hover:text-yellow-400 transition">Add Constituency</a></li>
+      <li><a href="viewconstituenciespage" class="hover:text-yellow-400 transition">View Constituencies</a></li>
+      <li><a href="addcandidatepage" class="hover:text-yellow-400 transition">Add Candidate</a></li>
+      <li><a href="viewcandidatespage" class="hover:text-yellow-400 transition">View Candidates</a></li>
+      <li><a href="registerpage" class="hover:text-yellow-400 transition">Voter Register</a></li>
+      <li><a href="viewvotecountspage" class="text-yellow-400 underline">View Vote Counts</a></li>
+      <li><a href="addupcomingelecpage" class="hover:text-yellow-400 transition">Add Upcoming Elections</a></li>
+      <li><a href="viewnominations" class="hover:text-yellow-400 transition">View Nominations</a></li>
+      <li><a href="/" class="hover:text-yellow-400 transition">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Google Translate -->
+  <div id="google_translate_element" class="absolute top-20 right-4"></div>
+
+  <!-- Page Heading -->
+  <div class="flex justify-center pt-28">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">📊 Vote Count</h2>
+  </div>
+
+  <!-- Search Input -->
+  <div class="flex justify-center mb-6">
+    <input type="text" id="searchInput" placeholder="Search Constituency name"
+      class="w-64 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+  </div>
+
+  <!-- Flash Messages -->
+  <div class="flex justify-center mb-6 text-center text-red-600 font-medium">
+    {% for message in get_flashed_messages() %}
+    <p>{{ message }}</p>
+    {% endfor %}
+  </div>
+
+  <!-- Vote Table -->
+  <div class="flex justify-center pb-12 px-4">
+    <div class="overflow-x-auto w-full max-w-4xl bg-white/90 backdrop-blur-lg rounded-2xl shadow-lg">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-yellow-400 text-black font-semibold">
+          <tr>
+            <th class="px-6 py-3 text-left">Candidate Name</th>
+            <th class="px-6 py-3 text-left">Party</th>
+            <th class="px-6 py-3 text-left">Constituency Name</th>
+            <th class="px-6 py-3 text-left">Vote Count</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          {% for r in res %}
+          <tr class="hover:bg-yellow-50">
+            <td class="px-6 py-3">{{ r[1] }}</td>
+            <td class="px-6 py-3">{{ r[2] }}</td>
+            <td class="px-6 py-3">{{ r[6] }}</td>
+            <td class="px-6 py-3">{{ r[8] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Search AJAX -->
+  <script>
+    document.getElementById('searchInput').addEventListener('keyup', function (event) {
+      var searchTerm = event.target.value.trim();
+      fetch('/search_cons', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ searchTerm: searchTerm })
+      })
+        .then(response => response.json())
+        .then(data => {
+          var tbody = document.querySelector('table tbody');
+          tbody.innerHTML = '';
+          data.forEach(function (row) {
+            var tr = document.createElement('tr');
+            tr.classList.add('hover:bg-yellow-50');
+            row.forEach(function (cellValue) {
+              var td = document.createElement('td');
+              td.className = 'px-6 py-3';
+              td.textContent = cellValue;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(error => console.error('Error:', error));
+    });
+  </script>
+
+  <!-- Google Translate -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+
+</html>

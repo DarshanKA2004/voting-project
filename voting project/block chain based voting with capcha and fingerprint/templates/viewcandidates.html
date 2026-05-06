@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidates List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-cover bg-center min-h-screen" style="background-image: url('/static/home.jpg');">
+
+  <!-- Navbar -->
+  <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md z-50">
+    <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+      <li><a href="addconstituencypage" class="hover:text-yellow-400 transition">Add Constituency</a></li>
+      <li><a href="viewconstituenciespage" class="hover:text-yellow-400 transition">View Constituencies</a></li>
+      <li><a href="addcandidatepage" class="hover:text-yellow-400 transition">Add Candidate</a></li>
+      <li><a href="viewcandidatespage" class="text-yellow-400 underline">View Candidates</a></li>
+      <li><a href="registerpage" class="hover:text-yellow-400 transition">Voter Register</a></li>
+      <li><a href="viewvotecountspage" class="hover:text-yellow-400 transition">View Vote Counts</a></li>
+      <li><a href="addupcomingelecpage" class="hover:text-yellow-400 transition">Add Upcoming Elections</a></li>
+      <li><a href="viewnominations" class="hover:text-yellow-400 transition">View Nominations</a></li>
+      <li><a href="/" class="hover:text-yellow-400 transition">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Google Translate -->
+  <div id="google_translate_element" class="absolute top-20 right-4"></div>
+
+  <!-- Flash Messages -->
+  <div class="pt-24 text-center">
+    <div class="text-green-600 font-semibold">
+      {% for message in get_flashed_messages() %}
+      <p>{{ message }}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Candidate Cards -->
+  <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+    {% for r in res %}
+    <div
+      class="bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition duration-300 overflow-hidden">
+
+      <!-- Candidate Image -->
+      <div class="relative">
+        <img src="../static/uploads/partyimages/{{r[3]}}" alt="{{ r[1] }}"
+          class="w-full h-48 object-cover rounded-t-3xl border-b-4 border-yellow-400 bg-gray-100" />
+        <div class="absolute top-2 right-2 bg-yellow-400 text-white font-bold px-2 py-1 rounded-lg text-sm shadow-md">
+          Candidate</div>
+      </div>
+
+      <!-- Candidate Details -->
+      <div class="p-5 space-y-2">
+        <h3 class="text-lg font-bold text-gray-800 truncate">🧑 {{ r[1] }}</h3>
+        <p class="text-gray-600 font-medium">🏛️ Party: <span class="font-normal">{{ r[2] }}</span></p>
+        <p class="text-gray-600 font-medium">📍 Constituency: <span class="font-normal">{{ r[6] }}</span></p>
+      </div>
+
+      <!-- Delete Button -->
+      <div class="p-4 border-t border-gray-200">
+        <a href="deleteb?id={{r[0]}}"
+          class="block w-full text-center bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-xl shadow-md transition duration-300">
+          ❌ Delete
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Google Translate Script -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript"
+    src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+
+</html>

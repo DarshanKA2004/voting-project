@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Page - E-Voting</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* Background overlay */
+    .hero-bg {
+      background-image: url("/static/home.jpg");
+      /* replace with a better background */
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .hero-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+
+<body class="relative">
+
+  <!-- Navbar -->
+  <nav class="bg-black/70 backdrop-blur-md fixed top-0 w-full z-20">
+    <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+      <li><a href="#" class="text-yellow-400 underline">HOME</a></li>
+      <li><a href="loginpage" class="hover:text-yellow-400 transition">LOGIN</a></li>
+      <li><a href="candnomination" class="hover:text-yellow-400 transition">CANDIDATE NOMINATION</a></li>
+    </ul>
+  </nav>
+
+  <!-- Google Translate -->
+  <div id="google_translate_element" class="absolute top-4 right-4 z-30"></div>
+
+  <!-- Hero Section -->
+  <section class="hero-bg h-[50vh] flex items-center justify-center relative">
+    <div class="text-center text-white relative z-10 px-4 md:px-0">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">🗳️ FACE BASED E-VOTING SYSTEM</h1>
+      <p class="text-lg md:text-xl mb-6">Secure and transparent elections powered by <span
+          class="font-semibold text-yellow-400">Blockchain</span> and <span class="font-semibold text-yellow-400">Face
+          Recognition.</span></p>
+      <a href="loginpage"
+        class="bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-3 px-8 rounded-lg shadow-lg transition">Login
+        to Vote</a>
+    </div>
+  </section>
+
+
+  <!-- Main Content -->
+  <section class="max-w-6xl mx-auto px-4 py-12 flex flex-col md:flex-row gap-8">
+    <!-- About / Security Info -->
+    <div class="flex-1 bg-white/90 backdrop-blur-lg rounded-2xl p-6 shadow-lg">
+      <h2 class="text-2xl font-bold text-gray-800 mb-4">🔒 Blockchain Secured Voting</h2>
+      <p class="text-gray-700 mb-4">
+        Every vote is recorded on a decentralized blockchain ledger, ensuring transparency, immutability, and trust in
+        the electoral process.
+      </p>
+      <ul class="list-disc list-inside text-gray-700 space-y-1">
+        <li>Face recognition authentication for voters</li>
+        <li>Immutable vote records</li>
+        <li>Secure and tamper-proof system</li>
+      </ul>
+    </div>
+
+    <!-- Upcoming Elections -->
+    <div class="flex-1 bg-white/90 backdrop-blur-lg rounded-2xl p-6 shadow-lg">
+      <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">📅 Upcoming Elections</h2>
+      <div class="space-y-4 max-h-80 overflow-y-auto">
+        <!-- Dummy Data -->
+        <div class="space-y-4 max-h-80 overflow-y-auto">
+          {% if elections %}
+          {% for elec in elections %}
+          <div class="border-l-4 border-yellow-400 pl-3 py-2 bg-gray-50 rounded-lg shadow hover:shadow-lg transition">
+            <p class="font-semibold text-gray-800">{{ elec[1] }}</p> <!-- Assuming 2nd column is election name -->
+            <p class="text-gray-600 text-sm">Date: {{ elec[2] }}</p> <!-- Assuming 3rd column is date -->
+          </div>
+          {% endfor %}
+          {% else %}
+          <p class="text-gray-600 text-center">No upcoming elections.</p>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Google Translate Script -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Page</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-cover bg-center min-h-screen" style="background-image: url('/static/home.jpg');">
+
+  <!-- Navbar -->
+  <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md">
+    <ul class="flex justify-end space-x-6 p-4 text-white font-semibold">
+      <li><a href="/" class="hover:text-yellow-400 transition">HOME</a></li>
+      <li><a href="loginpage" class="text-yellow-400 underline">LOGIN</a></li>
+      <li><a href="candnomination" class="hover:text-yellow-400 transition">CANDIDATE NOMINATION</a></li>
+    </ul>
+  </nav>
+
+  <div id="fingerLoginPopup" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-2xl text-center w-96 shadow-xl">
+
+      <h3 class="text-xl font-bold mb-3">🔐 Verify Fingerprint</h3>
+
+      <div id="loginLoader" class="hidden flex justify-center my-3">
+        <div class="animate-spin border-4 border-yellow-400 border-t-transparent rounded-full w-10 h-10"></div>
+      </div>
+
+      <p id="loginFingerStatus" class="text-gray-700 font-medium">
+        Click start to verify
+      </p>
+
+      <button onclick="startLoginFingerprint()"
+        class="mt-4 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">
+        Start
+      </button>
+
+      <button onclick="closeLoginPopup()" class="mt-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg">
+        Cancel
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Google Translate -->
+  <div id="google_translate_element" class="absolute top-20 right-4"></div>
+
+  <!-- Login Card -->
+  <div class="flex items-center justify-center min-h-screen">
+    <div class="bg-white/90 p-8 rounded-2xl shadow-lg w-full max-w-md">
+      <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">🔐 Login</h2>
+
+      <!-- Flash messages -->
+      <div class="text-red-600 text-center mb-4">
+        {% for message in get_flashed_messages() %}
+        <p>{{ message }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Form -->
+      <form action="login" method="POST" onsubmit="handleLogin(event)" class="space-y-4">
+        <!-- Login type -->
+        <div>
+          <label for="type" class="block text-gray-700 font-medium mb-1">Login Type</label>
+          <select name="ltype" id="loginType" onchange="changeLabel()"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <option value="eauthority">Election Authority</option>
+            <option value="candidate">Candidate</option>
+            <option value="voter">Voter</option>
+          </select>
+        </div>
+
+        <!-- User/Voter ID -->
+        <div>
+          <label id="selectedOptionLabel" for="user" class="block text-gray-700 font-medium mb-1">User ID:</label>
+          <input type="text" id="user" name="user" required
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none" />
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="password" class="block text-gray-700 font-medium mb-1">Password:</label>
+          <input type="password" id="password" name="password" required
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none" />
+        </div>
+
+        <input type="hidden" name="fingerprint_id" id="login_fingerprint_id">
+
+        <!-- Submit button -->
+        <button type="submit"
+          class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-2 px-4 rounded-lg shadow transition">
+          Login
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Script for label change -->
+  <script>
+    function changeLabel() {
+      var dropdown = document.getElementById("loginType");
+      var selectedOption = dropdown.options[dropdown.selectedIndex].text;
+
+      if (selectedOption === "Election Authority") {
+        document.getElementById("selectedOptionLabel").innerText = "User ID:";
+      } else if (selectedOption === "Voter") {
+        document.getElementById("selectedOptionLabel").innerText = "Voter ID:";
+      } else if (selectedOption === "Candidate") {
+        document.getElementById("selectedOptionLabel").innerText = "Email ID:";
+      }
+
+      // 🔥 Reset fingerprint if not voter
+      if (dropdown.value !== "voter") {
+        document.getElementById("login_fingerprint_id").value = "";
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+
+      let loginType = document.getElementById("loginType").value;
+
+      if (loginType === "voter") {
+        // 🔐 Open fingerprint popup only for voter
+        document.getElementById("fingerLoginPopup").classList.remove("hidden");
+        document.getElementById("fingerLoginPopup").classList.add("flex");
+
+        // Reset UI
+        document.getElementById("loginFingerStatus").innerText = "Click start to verify";
+        document.getElementById("loginLoader").classList.add("hidden");
+
+      } else {
+        // 🚀 Direct login for others
+        document.querySelector("form").submit();
+      }
+    }
+
+
+    // ================= CLOSE POPUP =================
+    function closeLoginPopup() {
+      document.getElementById("fingerLoginPopup").classList.add("hidden");
+    }
+
+
+    // ================= START FINGERPRINT =================
+    function startLoginFingerprint() {
+
+      document.getElementById("loginLoader").classList.remove("hidden");
+      document.getElementById("loginFingerStatus").innerText = "Place your finger...";
+
+      fetch('/verify_fingerprint', {
+        method: 'POST'
+      })
+        .then(res => res.json())
+        .then(data => {
+
+          document.getElementById("loginLoader").classList.add("hidden");
+
+          if (data.status === "success") {
+
+            document.getElementById("loginFingerStatus").innerText =
+              "✅ Fingerprint Verified";
+
+
+            // store fingerprint ID
+            document.getElementById("login_fingerprint_id").value = data.id;
+            closeLoginPopup()
+
+            // submit form after short delay
+            setTimeout(() => {
+              document.querySelector("form").submit();
+            }, 800);
+
+          }
+          else {
+
+            document.getElementById("loginFingerStatus").innerText =
+              "❌ Fingerprint not recognized. Try again";
+
+            // optional auto retry UX
+            setTimeout(() => {
+              document.getElementById("loginFingerStatus").innerText =
+                "Click start to retry";
+            }, 2000);
+          }
+
+        })
+        .catch(() => {
+          document.getElementById("loginLoader").classList.add("hidden");
+          document.getElementById("loginFingerStatus").innerText =
+            "⚠️ Error connecting to device";
+        });
+    }
+  </script>
+
+  <!-- Google Translate Script -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript"
+    src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+
+</html>

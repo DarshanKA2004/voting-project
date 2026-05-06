@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Voter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-image: url("/static/home.jpg");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+    </style>
+    <script>
+        function refreshCaptcha() {
+            fetch('/new_captcha')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('captcha-text').innerText = data;
+                });
+        }
+    </script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <!-- Navbar -->
+    <nav class="bg-black/70 backdrop-blur-md fixed top-0 w-full z-20">
+        <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+            <li><a href="/" class="hover:text-yellow-400 transition">Logout</a></li>
+
+        </ul>
+    </nav>
+
+
+    <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
+        <h2 class="text-2xl font-bold text-center mb-6">🔐 Voter Verification</h2>
+
+        <!-- Flash messages -->
+        <div class="mb-4 text-red-600 text-center">
+            {% for message in get_flashed_messages() %}
+            <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+
+        <form method="POST" class="space-y-4">
+            <!-- Captcha -->
+            <div class="flex items-center justify-between">
+                <span id="captcha-text"
+                    class="bg-gray-200 text-black font-bold px-4 py-2 rounded text-xl tracking-widest">{{ captcha
+                    }}</span>
+                <button type="button" onclick="refreshCaptcha()"
+                    class="text-sm text-blue-600 hover:underline">New</button>
+            </div>
+            <input type="text" name="captcha" placeholder="Enter Captcha"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                required>
+
+            <!-- OTP -->
+            <input type="text" name="otp" placeholder="Enter OTP sent to your email"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                required>
+
+            <button type="submit"
+                class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-2 rounded-lg shadow">
+                Verify
+            </button>
+        </form>
+    </div>
+
+</body>
+
+</html>

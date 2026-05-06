@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Constituency List</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-cover bg-center min-h-screen" style="background-image: url('/static/home.jpg');">
+
+  <!-- Navbar -->
+  <nav class="bg-black/60 backdrop-blur-md fixed top-0 w-full shadow-md">
+    <ul class="flex justify-center space-x-6 p-4 text-white font-semibold flex-wrap">
+      <li><a href="addconstituencypage" class="hover:text-yellow-400 transition">Add Constituency</a></li>
+      <li><a href="viewconstituenciespage" class="text-yellow-400 underline">View Constituencies</a></li>
+      <li><a href="addcandidatepage" class="hover:text-yellow-400 transition">Add Candidate</a></li>
+      <li><a href="viewcandidatespage" class="hover:text-yellow-400 transition">View Candidates</a></li>
+      <li><a href="registerpage" class="hover:text-yellow-400 transition">Voter Register</a></li>
+      <li><a href="viewvotecountspage" class="hover:text-yellow-400 transition">View Vote Counts</a></li>
+      <li><a href="addupcomingelecpage" class="hover:text-yellow-400 transition">Add Upcoming Elections</a></li>
+      <li><a href="viewnominations" class="hover:text-yellow-400 transition">View Nominations</a></li>
+      <li><a href="/" class="hover:text-yellow-400 transition">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Google Translate -->
+  <div id="google_translate_element" class="absolute top-20 right-4"></div>
+
+  <!-- Main Content -->
+  <div class="flex flex-col items-center justify-center min-h-screen pt-24">
+    <!-- Flash Messages -->
+    <div class="mb-4 text-red-600 font-medium">
+      {% for message in get_flashed_messages() %}
+      <p>{{ message }}</p>
+      {% endfor %}
+    </div>
+
+    <!-- Constituency Table -->
+    <div class="bg-white/90 p-6 rounded-2xl shadow-lg w-full max-w-4xl">
+      <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">📋 Constituency List</h2>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse rounded-lg overflow-hidden shadow-sm">
+          <thead class="bg-yellow-400 text-black">
+            <tr>
+              <th class="py-3 px-4 text-left">Name</th>
+              <th class="py-3 px-4 text-left">Status</th>
+              <th class="py-3 px-4 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {% for r in res %}
+            <tr class="hover:bg-gray-100 transition">
+              <td class="py-3 px-4">{{ r[1] }}</td>
+              <td class="py-3 px-4">
+                {% if r[2] == 'Active' %}
+                <span class="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Active</span>
+                {% else %}
+                <span class="px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4 text-center">
+                {% if r[2] == 'Active' %}
+                <a href="deactivate?id={{r[0]}}"
+                  class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg shadow transition">
+                  Deactivate
+                </a>
+                {% else %}
+                <a href="activate?id={{r[0]}}"
+                  class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg shadow transition">
+                  Activate
+                </a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Translate Script -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript"
+    src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+
+</html>
